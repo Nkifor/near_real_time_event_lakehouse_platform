@@ -1,0 +1,45 @@
+[project]
+name = "near-real-time-event-lakehouse-platform"
+version = "0.1.0"
+description = "Near real-time event lakehouse platform with Kafka, Kafka Streams, Databricks and Delta Lake"
+readme = "README.md"
+requires-python = ">=3.1"
+
+dependencies = [
+    "confluent-kafka>=2.5.0",
+    "orjson>=3.10.0",
+    "pydantic>=2.8.0",
+    "pyyaml>=6.0.2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "ruff>=0.6.0",
+]
+
+[project.scripts]
+relp-producer = "relp_producers.main:main"
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+package-dir = {"" = "producers/src"}
+
+[tool.setuptools.packages.find]
+where = ["producers/src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.pytest.ini_options]
+pythonpath = [
+    "producers/src"
+]
+
+testpaths = [
+    "tests"
+]

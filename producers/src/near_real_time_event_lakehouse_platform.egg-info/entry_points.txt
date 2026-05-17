@@ -1,0 +1,2 @@
+[console_scripts]
+relp-producer = relp_producers.main:main
