@@ -1,0 +1,13 @@
+kafka:
+  bootstrap_servers: "localhost:9092"
+  raw_topic: "events.raw"
+
+producer:
+  producer_id: "producer-dev-01"
+  source: "payment_service"
+  events_per_second: 5
+  duration_seconds: 30
+
+event_generation:
+  default_event_type: "payment_authorized"
+  default_schema_version: "1.0"

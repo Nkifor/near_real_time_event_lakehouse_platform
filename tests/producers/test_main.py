@@ -1,10 +1,13 @@
-from relp_producers.main import main
+from relp_producers.main import parse_args
 
 
-def test_main_prints_installation_message(capsys) -> None:
-    main()
+def test_parse_args_uses_default_config() -> None:
+    args = parse_args([])
 
-    captured = capsys.readouterr()
+    assert args.config == "configs/dev.yaml"
 
-    assert captured.out == "RELP producer package is installed correctly.\n"
-    assert captured.err == ""
+
+def test_parse_args_accepts_custom_config() -> None:
+    args = parse_args(["--config", "configs/dev.yaml"])
+
+    assert args.config == "configs/dev.yaml"
