@@ -1,13 +1,12 @@
 import argparse
 import time
+from collections.abc import Sequence
 
 from relp_producers.config import load_config
+from relp_producers.error_injector import ErrorInjector
 from relp_producers.event_factory import EventFactory
 from relp_producers.kafka_producer import KafkaProducerClient
 from relp_producers.services.payment_service import PaymentServiceSimulator
-
-
-from collections.abc import Sequence
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
@@ -43,6 +42,9 @@ def main() -> None:
     )
 
     payment_service = PaymentServiceSimulator()
+
+    error_injector = ErrorInjector(config.error_injection)
+
     kafka_producer = KafkaProducerClient(
         bootstrap_servers=config.kafka.bootstrap_servers,
     )
@@ -53,8 +55,11 @@ def main() -> None:
     print(
         f"Starting producer: events={total_events}, "
         f"topic={config.kafka.raw_topic}, "
-        f"bootstrap_servers={config.kafka.bootstrap_servers}"
+        f"bootstrap_servers={config.kafka.bootstrap_servers}, "
+        f"error_injection_enabled={config.error_injection.enabled}"
     )
+
+    error_counts: dict[str, int] = {}
 
     for _ in range(total_events):
         correlation_id, payload = payment_service.create_payment_authorized_payload()
@@ -66,18 +71,26 @@ def main() -> None:
             payload=payload,
         )
 
-        kafka_producer.send_json(
+        prepared_event = error_injector.prepare_event(event)
+
+        if prepared_event.applied_error is not None:
+            error_counts[prepared_event.applied_error] = (
+                error_counts.get(prepared_event.applied_error, 0) + 1
+            )
+
+        kafka_producer.send_bytes(
             topic=config.kafka.raw_topic,
-            key=event["event_id"],
-            value=event,
+            key=prepared_event.key,
+            value=prepared_event.value,
             on_delivery=delivery_report,
         )
 
         time.sleep(sleep_seconds)
 
     kafka_producer.flush()
-    print("Producer finished.")
 
+    print("Producer finished.")
+    print(f"Injected errors: {error_counts}")
 
 if __name__ == "__main__":
     main()

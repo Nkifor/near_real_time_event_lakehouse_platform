@@ -11,3 +11,14 @@ producer:
 event_generation:
   default_event_type: "payment_authorized"
   default_schema_version: "1.0"
+
+error_injection:
+  enabled: true
+  invalid_json_rate: 0.02
+  missing_event_id_rate: 0.01
+  missing_event_time_rate: 0.01
+  wrong_amount_type_rate: 0.01
+  unsupported_schema_version_rate: 0.01
+  duplicate_event_id_rate: 0.02
+  late_event_rate: 0.03
+  late_event_max_delay_seconds: 1800

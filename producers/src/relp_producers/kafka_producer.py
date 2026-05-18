@@ -25,12 +25,24 @@ class KafkaProducerClient:
         value: dict[str, Any],
         on_delivery: Callable | None = None,
     ) -> None:
-        payload = orjson.dumps(value)
+        self.send_bytes(
+            topic=topic,
+            key=key,
+            value=orjson.dumps(value),
+            on_delivery=on_delivery,
+        )
 
+    def send_bytes(
+        self,
+        topic: str,
+        key: str,
+        value: bytes,
+        on_delivery: Callable | None = None,
+    ) -> None:
         self._producer.produce(
             topic=topic,
             key=key.encode("utf-8"),
-            value=payload,
+            value=value,
             callback=on_delivery,
         )
 
