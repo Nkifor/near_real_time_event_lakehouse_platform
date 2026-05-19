@@ -110,3 +110,18 @@ services:
       echo 'Topics created:'
       /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:19092 --list
       "
+  kstream-preprocessor:
+    build:
+      context: ./kafka-streams-kotlin/kstream-preprocessor
+      dockerfile: Containerfile
+    container_name: relp-kstream-preprocessor
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: "kafka:19092"
+      KAFKA_STREAMS_APPLICATION_ID: "relp-kstream-preprocessor"
+      INPUT_TOPIC: "events.raw"
+      ACCEPTED_TOPIC: "events.accepted"
+      SUSPICIOUS_TOPIC: "events.suspicious"
+      MAX_PAYLOAD_BYTES: "1048576"

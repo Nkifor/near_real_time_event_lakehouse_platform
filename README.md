@@ -59,3 +59,38 @@ Databricks Spark Structured Streaming
     └── Gold metrics tables
     ↓
 Terraform + cloud deployment + operational documentation
+```
+
+## Kafka Streams preprocessor
+
+The Kafka Streams preprocessor reads from `events.raw` and routes records into:
+
+- `events.accepted`
+- `events.suspicious`
+
+Current prevalidation checks:
+
+- valid JSON,
+- non-empty `event_id`,
+- non-empty `event_type`,
+- non-empty `event_time`,
+- maximum payload size.
+
+The preprocessor intentionally does not validate:
+
+- payload schema,
+- supported `schema_version`,
+- duplicate `event_id`,
+- late events.
+
+Those checks belong to the Databricks Silver layer.
+
+### Verification example
+
+A producer run generated 150 records.
+
+Kafka Streams output:
+
+```text
+events.accepted: 144
+events.suspicious: 6
