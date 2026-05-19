@@ -128,7 +128,7 @@ Example producer run:
 
 Producer finished.
 Injected errors:
-```JSON
+```text
 {
   'late_event': 1,
   'missing_event_id': 3,
