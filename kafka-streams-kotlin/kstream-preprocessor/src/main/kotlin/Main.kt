@@ -16,9 +16,9 @@ fun main() {
         put(StreamsConfig.BOOTSTRAP_SERVERS_CONFIG, appConfig.bootstrapServers)
         put(StreamsConfig.DEFAULT_KEY_SERDE_CLASS_CONFIG, Serdes.String()::class.java.name)
         put(StreamsConfig.DEFAULT_VALUE_SERDE_CLASS_CONFIG, Serdes.String()::class.java.name)
-
         put(StreamsConfig.COMMIT_INTERVAL_MS_CONFIG, 1_000)
         put(StreamsConfig.NUM_STREAM_THREADS_CONFIG, 1)
+        put(StreamsConfig.consumerPrefix("auto.offset.reset"), "earliest")
     }
 
     val topology = EventPreprocessorTopology(appConfig).build()
@@ -29,6 +29,7 @@ fun main() {
     println("inputTopic=${appConfig.inputTopic}")
     println("acceptedTopic=${appConfig.acceptedTopic}")
     println("suspiciousTopic=${appConfig.suspiciousTopic}")
+    println("metricsTopic=${appConfig.metricsTopic}")
     println("maxPayloadBytes=${appConfig.maxPayloadBytes}")
     println(topology.describe())
 

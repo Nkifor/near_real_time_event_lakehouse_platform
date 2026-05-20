@@ -124,4 +124,5 @@ services:
       INPUT_TOPIC: "events.raw"
       ACCEPTED_TOPIC: "events.accepted"
       SUSPICIOUS_TOPIC: "events.suspicious"
+      METRICS_TOPIC: "events.kstream_metrics"
       MAX_PAYLOAD_BYTES: "1048576"

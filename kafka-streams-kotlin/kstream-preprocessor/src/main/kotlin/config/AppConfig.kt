@@ -6,6 +6,7 @@ data class AppConfig(
     val inputTopic: String,
     val acceptedTopic: String,
     val suspiciousTopic: String,
+    val metricsTopic: String,
     val maxPayloadBytes: Int,
 ) {
     companion object {
@@ -16,6 +17,7 @@ data class AppConfig(
                 inputTopic = env("INPUT_TOPIC", "events.raw"),
                 acceptedTopic = env("ACCEPTED_TOPIC", "events.accepted"),
                 suspiciousTopic = env("SUSPICIOUS_TOPIC", "events.suspicious"),
+                metricsTopic = env("METRICS_TOPIC", "events.kstream_metrics"),
                 maxPayloadBytes = env("MAX_PAYLOAD_BYTES", "1048576").toInt(),
             )
         }
