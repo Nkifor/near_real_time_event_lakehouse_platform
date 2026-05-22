@@ -126,3 +126,30 @@ services:
       SUSPICIOUS_TOPIC: "events.suspicious"
       METRICS_TOPIC: "events.kstream_metrics"
       MAX_PAYLOAD_BYTES: "1048576"
+  spark-bronze-ingestion:
+    build:
+      context: ./spark
+      dockerfile: Containerfile
+    container_name: relp-spark-bronze-ingestion
+    depends_on:
+      - kafka
+      - kstream-preprocessor
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: "kafka:19092"
+      BRONZE_BASE_PATH: "/data/bronze"
+      CHECKPOINT_BASE_PATH: "/data/checkpoints/bronze"
+      STARTING_OFFSETS: "earliest"
+      TRIGGER_PROCESSING_TIME: "10 seconds"
+    volumes:
+      - ./data:/data
+    command:
+      - /opt/spark/bin/spark-submit
+      - --packages
+      - org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.1,io.delta:delta-spark_2.12:3.2.0
+      - --conf
+      - spark.jars.ivy=/tmp/.ivy2
+      - --conf
+      - spark.sql.extensions=io.delta.sql.DeltaSparkSessionExtension
+      - --conf
+      - spark.sql.catalog.spark_catalog=org.apache.spark.sql.delta.catalog.DeltaCatalog
+      - /app/jobs/bronze_ingest_kafka.py

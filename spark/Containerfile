@@ -1,0 +1,12 @@
+FROM apache/spark:3.5.1
+
+USER root
+
+WORKDIR /app
+
+COPY jobs ./jobs
+
+RUN mkdir -p /tmp/.ivy2 /data \
+    && chown -R spark:spark /tmp/.ivy2 /app /data
+
+USER spark
