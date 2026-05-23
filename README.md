@@ -40,10 +40,17 @@ Implemented:
 - internal Kafka Streams repartition and changelog topics,
 - `events.kstream_metrics` output topic,
 - basic unit tests for Python producer components.
+- local Spark Structured Streaming Bronze ingestion,
+- local Delta Bronze output paths under `data/bronze`,
+- local Spark checkpoint paths under `data/checkpoints/bronze`,
+- raw Kafka metadata preservation in Bronze,
+- Bronze ingestion for `events.raw`, `events.accepted`, `events.suspicious`, and `events.kstream_metrics`.
 
 Not implemented yet:
 
-- Databricks Bronze/Silver/Gold,
+- Databricks deployment of Bronze/Silver/Gold,
+- Silver validation layer,
+- Gold analytical tables,
 - Spark Structured Streaming watermarking and deduplication,
 - full semantic validation,
 - payload schema validation,
@@ -88,6 +95,12 @@ Kafka Streams preprocessor running in Podman
     ├── events.accepted
     ├── events.suspicious
     └── events.kstream_metrics
+            ↓
+Spark Bronze ingestion running in Podman
+    ↓
+local Delta Bronze paths under data/bronze
+    ↓
+local Spark checkpoints under data/checkpoints/bronze
 ```
 
 Kafka runs locally in KRaft mode. Zookeeper is not used.
@@ -731,6 +744,8 @@ relp-kstream-preprocessor-event-counts-by-source-event-type-1m-repartition
 ```
 
 This is expected because the Kafka Streams topology consumes from the source topic and from its internal repartition topic.
+
+
 
 ## Key concepts introduced so far
 

@@ -4,7 +4,7 @@ import os
 from dataclasses import dataclass
 
 from pyspark.sql import DataFrame, SparkSession
-from pyspark.sql.functions import col, current_timestamp, lit
+from pyspark.sql.functions import col, current_date, current_timestamp, length, lit
 
 
 @dataclass(frozen=True)
@@ -85,7 +85,9 @@ def to_bronze_dataframe(
         col("key").cast("string").alias("kafka_key"),
         col("value").cast("string").alias("raw_value"),
         lit(configured_source_topic).alias("configured_source_topic"),
+        length(col("value")).alias("raw_size_bytes"),
         current_timestamp().alias("ingested_at"),
+        current_date().alias("processing_date"),
     )
 
 
