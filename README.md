@@ -39,7 +39,7 @@ Implemented:
 - event-time timestamp extraction from `event_time`,
 - internal Kafka Streams repartition and changelog topics,
 - `events.kstream_metrics` output topic,
-- basic unit tests for Python producer components.
+- basic unit tests for Python producer components,
 - local Spark Structured Streaming Bronze ingestion,
 - local Delta Bronze output paths under `data/bronze`,
 - local Spark checkpoint paths under `data/checkpoints/bronze`,
@@ -95,11 +95,15 @@ Kafka Streams preprocessor running in Podman
     ├── events.accepted
     ├── events.suspicious
     └── events.kstream_metrics
+
+Spark Bronze ingestion running in Podman consumes:
+    ├── events.raw
+    ├── events.accepted
+    ├── events.suspicious
+    └── events.kstream_metrics
             ↓
-Spark Bronze ingestion running in Podman
-    ↓
 local Delta Bronze paths under data/bronze
-    ↓
+            ↓
 local Spark checkpoints under data/checkpoints/bronze
 ```
 
@@ -746,6 +750,19 @@ relp-kstream-preprocessor-event-counts-by-source-event-type-1m-repartition
 This is expected because the Kafka Streams topology consumes from the source topic and from its internal repartition topic.
 
 
+## Local Spark Bronze ingestion
+
+The project includes a local Spark Structured Streaming job that reads Kafka topics and writes raw records to local Delta Bronze paths.
+
+Current Bronze input topics:
+
+```text
+events.raw
+events.accepted
+events.suspicious
+events.kstream_metrics
+```
+
 
 ## Key concepts introduced so far
 
@@ -772,6 +789,16 @@ This project currently demonstrates:
 - repartition topic,
 - aggregation updates,
 - partition skew caused by low-cardinality keys.
+- Spark Structured Streaming,
+- micro-batch processing,
+- Kafka source in Spark,
+- local Delta Bronze tables,
+- Delta transaction log,
+- Spark checkpointLocation,
+- Kafka offset lineage in Bronze,
+- schema-on-read,
+- raw Bronze storage,
+- local Spark runtime through Podman Compose.
 
 ## Operational notes
 
@@ -795,6 +822,18 @@ relp-kstream-preprocessor
 
 Internal Kafka Streams topics are expected after adding stateful processing. They should not be deleted while the Kafka Streams application is running.
 
+
+Local Spark Bronze output and checkpoint directories are runtime artifacts.
+
+They should not be committed to Git.
+
+Expected ignored local paths:
+
+```text
+data/bronze
+data/checkpoints
+```
+
 ## Security notes
 
 Local development intentionally uses plaintext Kafka listeners.
@@ -811,72 +850,98 @@ Cloud deployment will require:
 - network restrictions or private endpoints,
 - diagnostic logs and monitoring.
 
+## Bronze table shape
+
+Current Bronze columns:
+
+| Column | Purpose |
+|---|---|
+| `kafka_topic` | Source Kafka topic |
+| `kafka_partition` | Source Kafka partition |
+| `kafka_offset` | Source Kafka offset |
+| `kafka_timestamp` | Kafka record timestamp |
+| `kafka_timestamp_type` | Kafka timestamp type |
+| `kafka_key` | Kafka record key as string |
+| `raw_value` | Kafka value as raw string |
+| `raw_size_bytes` | Raw Kafka value size |
+| `configured_source_topic` | Topic configured for the streaming query |
+| `ingested_at` | Spark ingestion timestamp |
+| `processing_date` | Local processing date |
+
+The technical identity of a Kafka record is:
+
+```text
+topic + partition + offset
+```
+
+
 ## Planned capabilities
 
 The project will be extended through capability-based milestones.
 
-### Milestone 1: Databricks Bronze ingestion
+### Milestone 1: Silver validation layer
 
-Read Kafka topics into Delta Bronze tables.
+Build the first Silver layer on top of local Bronze Delta tables.
 
 Bronze will store raw records for:
 
-- audit,
-- debugging,
-- replay,
-- parser recovery.
-
-Candidate Bronze inputs:
-
-```text
-events.raw
-events.accepted
-events.suspicious
-events.kstream_metrics
-```
-
-### Milestone 2: Databricks Silver validation
-
-Add full validation:
+Silver will add:
 
 - envelope parsing,
-- schema version handling,
+- required field validation,
+- `schema_version` validation,
+- `event_type`-based parsing,
 - typed payload parsing,
+- validation status,
+- validation error list,
 - quarantine table,
-- validation status and errors.
+- separation between valid and invalid business records.
 
-### Milestone 3: Stateful Spark processing
-
-Add:
+### Milestone 2: Spark event-time processing
 
 - event-time processing,
 - watermarking,
 - deduplication by `event_id`,
 - late event handling,
-- window aggregations.
+- duplicate event quarantine or flagging,
+- windowed quality metrics.
 
-### Milestone 4: Gold metrics
+### Milestone 3: Gold metrics
 
-Add analytical and technical metrics:
+Add analytical and technical Gold tables:
 
 - event counts,
 - valid/quarantine counts,
 - duplicate counts,
 - late event counts,
-- average latency,
+- average ingestion latency,
+- Kafka-to-Bronze latency,
+- Bronze-to-Silver latency,
 - data quality metrics.
 
-### Milestone 5: Operational scenarios
+### Milestone 4: Replay and backfill
 
-Document and test:
+Add controlled replay scenarios:
 
-- invalid JSON,
-- schema drift,
-- duplicate storm,
-- late event spike,
-- backlog catch-up,
-- partition skew,
-- bad parser replay.
+- replay from Bronze after parser changes,
+- replay from selected Kafka offsets,
+- backfill into Silver,
+- checkpoint reset strategy for local development,
+- safe recovery notes for production-like setups.
+
+### Milestone 5: Databricks migration
+
+Move Spark jobs from local Podman Spark to Databricks.
+
+This will introduce:
+
+- Databricks job structure,
+- cloud storage paths,
+- managed checkpoints,
+- cluster/job configuration,
+- secret management,
+- Unity Catalog-ready table naming,
+- separation between local and cloud runtime config.
 
 ### Milestone 6: Terraform and Azure
 
@@ -889,7 +954,20 @@ Add cloud deployment skeleton and then implementation:
 - Unity Catalog schemas,
 - controlled scale test.
 
-### Milestone 7: Portfolio report
+### Milestone 7: Operational scenarios
+
+Document and test:
+
+- invalid JSON,
+- schema drift,
+- duplicate storm,
+- late event spike,
+- backlog catch-up,
+- partition skew,
+- Spark checkpoint recovery,
+- bad parser replay.
+
+### Milestone 8: Portfolio report
 
 Finalize:
 
@@ -913,3 +991,4 @@ Future ADRs will be added when the corresponding decisions become active in the 
 - deduplication in Spark,
 - Event Hubs security model,
 - Terraform deployment model.
+
