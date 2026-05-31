@@ -153,3 +153,25 @@ services:
       - --conf
       - spark.sql.catalog.spark_catalog=org.apache.spark.sql.delta.catalog.DeltaCatalog
       - /app/jobs/bronze_ingest_kafka.py
+  spark-silver-validation:
+    build:
+      context: ./spark
+      dockerfile: Containerfile
+    container_name: relp-spark-silver-validation
+    environment:
+      BRONZE_ACCEPTED_PATH: "/data/bronze/events_accepted"
+      SILVER_BASE_PATH: "/data/silver"
+      SILVER_WRITE_MODE: "overwrite"
+    volumes:
+      - ./data:/data
+    command:
+      - /opt/spark/bin/spark-submit
+      - --packages
+      - io.delta:delta-spark_2.12:3.2.0
+      - --conf
+      - spark.jars.ivy=/tmp/.ivy2
+      - --conf
+      - spark.sql.extensions=io.delta.sql.DeltaSparkSessionExtension
+      - --conf
+      - spark.sql.catalog.spark_catalog=org.apache.spark.sql.delta.catalog.DeltaCatalog
+      - /app/jobs/silver_validate_events.py
