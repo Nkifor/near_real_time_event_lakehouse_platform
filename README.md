@@ -883,8 +883,6 @@ The project will be extended through capability-based milestones.
 
 Build the first Silver layer on top of local Bronze Delta tables.
 
-Bronze will store raw records for:
-
 Silver will add:
 
 - envelope parsing,
@@ -898,6 +896,8 @@ Silver will add:
 - separation between valid and invalid business records.
 
 ### Milestone 2: Spark event-time processing
+
+Add stateful Spark Structured Streaming logic:
 
 - event-time processing,
 - watermarking,
@@ -929,30 +929,33 @@ Add controlled replay scenarios:
 - checkpoint reset strategy for local development,
 - safe recovery notes for production-like setups.
 
-### Milestone 5: Databricks migration
+### Milestone 5: AWS deployment
 
-Move Spark jobs from local Podman Spark to Databricks.
+Move the local architecture to AWS managed services.
 
-This will introduce:
+Target mapping:
 
-- Databricks job structure,
-- cloud storage paths,
-- managed checkpoints,
-- cluster/job configuration,
-- secret management,
-- Unity Catalog-ready table naming,
-- separation between local and cloud runtime config.
+| Local component | AWS target |
+|---|---|
+| Local Kafka in Podman | Amazon MSK |
+| Local Spark container | AWS Glue Streaming or Amazon EMR Serverless |
+| Local Delta paths under `data/` | Delta Lake tables on S3 |
+| Local runtime environment variables | AWS job parameters and secrets |
+| Local logs | CloudWatch Logs |
+| Local manual commands | Terraform-managed infrastructure and jobs |
 
-### Milestone 6: Terraform and Azure
+### Milestone 6: Terraform for AWS
 
 Add cloud deployment skeleton and then implementation:
 
-- Event Hubs Kafka-compatible endpoint,
-- ADLS Gen2,
-- Databricks jobs,
-- secrets,
-- Unity Catalog schemas,
-- controlled scale test.
+- VPC and networking,
+- S3 bucket for Bronze/Silver/Gold Delta tables,
+- Amazon MSK cluster or serverless MSK,
+- IAM roles and policies,
+- AWS Glue Data Catalog database,
+- AWS Glue Streaming or EMR Serverless job,
+- CloudWatch logs,
+- secrets/configuration handling.
 
 ### Milestone 7: Operational scenarios
 
@@ -975,7 +978,7 @@ Finalize:
 - implementation notes,
 - trade-off analysis,
 - operational scenarios,
-- local and cloud metrics,
+- local and AWS target metrics,
 - future improvements.
 
 ## Current design decisions
