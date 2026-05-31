@@ -983,12 +983,14 @@ Finalize:
 Accepted ADRs:
 
 - `docs/adr/0001-use-kafka-kraft-locally.md`
+- `docs/adr/0002-use-bronze-raw-layer.md`
+- `docs/adr/0003-validation-in-silver-not-kafka-streams.md`
+- `docs/adr/0004-target-aws-cloud-deployment.md`
 
 Future ADRs will be added when the corresponding decisions become active in the implementation, for example:
 
-- Bronze raw layer,
-- validation in Silver,
 - deduplication in Spark,
-- Event Hubs security model,
-- Terraform deployment model.
+- AWS MSK deployment model,
+- AWS Glue vs EMR Serverless Spark runtime,
+- Terraform AWS deployment model.
 
