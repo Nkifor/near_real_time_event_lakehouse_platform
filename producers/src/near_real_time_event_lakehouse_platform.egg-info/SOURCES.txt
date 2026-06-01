@@ -8,6 +8,7 @@ producers/src/near_real_time_event_lakehouse_platform.egg-info/requires.txt
 producers/src/near_real_time_event_lakehouse_platform.egg-info/top_level.txt
 producers/src/relp_producers/__init__.py
 producers/src/relp_producers/config.py
+producers/src/relp_producers/error_injector.py
 producers/src/relp_producers/event_factory.py
 producers/src/relp_producers/kafka_producer.py
 producers/src/relp_producers/main.py

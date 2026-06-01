@@ -16,6 +16,7 @@ dependencies = [
 dev = [
     "pytest>=8.3.0",
     "ruff>=0.6.0",
+    "pyspark==3.5.1",
 ]
 
 [project.scripts]
@@ -36,10 +37,8 @@ line-length = 100
 target-version = "py311"
 
 [tool.pytest.ini_options]
-pythonpath = [
-    "producers/src"
-]
-
-testpaths = [
-    "tests"
+pythonpath = ["producers/src", "spark/src"]
+testpaths = ["tests"]
+markers = [
+    "spark: tests requiring a local PySpark session",
 ]
