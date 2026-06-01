@@ -763,6 +763,47 @@ events.suspicious
 events.kstream_metrics
 ```
 
+## Local Silver validation
+
+The project includes a local Spark job that validates records from the Bronze accepted table and writes Silver Delta outputs.
+
+Current Silver input:
+
+```text
+data/bronze/events_accepted
+```
+
+Current Silver outputs:
+
+```text
+data/silver/events_valid
+data/silver/events_quarantine
+data/silver/payment_authorized
+```
+
+Current validation scope:
+
+- required envelope fields,
+- supported event_type,
+- supported schema_version,
+- valid payment_authorized payload,
+- valid amount,
+- valid currency,
+- valid status
+
+Example local validation results:
+
+bronze_events_accepted = 293
+silver_events_valid = 288
+silver_events_quarantine = 5
+silver_payment_authorized = 288
+valid + quarantine = 293
+OK: Silver split matches Bronze accepted count.
+
+Example quarantine distribution:
+UNSUPPORTED_SCHEMA_VERSION = 3
+INVALID_AMOUNT = 2
+
 
 ## Key concepts introduced so far
 
