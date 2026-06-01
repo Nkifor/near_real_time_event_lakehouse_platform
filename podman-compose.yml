@@ -195,4 +195,29 @@ services:
       - spark.sql.extensions=io.delta.sql.DeltaSparkSessionExtension
       - --conf
       - spark.sql.catalog.spark_catalog=org.apache.spark.sql.delta.catalog.DeltaCatalog
-      - /app/jobs/check_silver_quality.py    
+      - /app/jobs/check_silver_quality.py
+  spark-silver-validation-streaming:
+    build:
+      context: ./spark
+      dockerfile: Containerfile
+    container_name: relp-spark-silver-validation-streaming
+    depends_on:
+      - spark-bronze-ingestion
+    environment:
+      BRONZE_ACCEPTED_PATH: "/data/bronze/events_accepted"
+      SILVER_BASE_PATH: "/data/silver"
+      SILVER_CHECKPOINT_BASE_PATH: "/data/checkpoints/silver"
+      TRIGGER_PROCESSING_TIME: "10 seconds"
+    volumes:
+      - ./data:/data
+    command:
+      - /opt/spark/bin/spark-submit
+      - --packages
+      - io.delta:delta-spark_2.12:3.2.0
+      - --conf
+      - spark.jars.ivy=/tmp/.ivy2
+      - --conf
+      - spark.sql.extensions=io.delta.sql.DeltaSparkSessionExtension
+      - --conf
+      - spark.sql.catalog.spark_catalog=org.apache.spark.sql.delta.catalog.DeltaCatalog
+      - /app/jobs/silver_validate_events_streaming.py

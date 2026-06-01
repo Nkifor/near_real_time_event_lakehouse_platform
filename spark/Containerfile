@@ -5,8 +5,11 @@ USER root
 WORKDIR /app
 
 COPY jobs ./jobs
+COPY src ./src
 
 RUN mkdir -p /tmp/.ivy2 /data \
     && chown -R spark:spark /tmp/.ivy2 /app /data
+
+ENV PYTHONPATH="/app/src"
 
 USER spark
