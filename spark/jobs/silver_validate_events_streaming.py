@@ -10,6 +10,7 @@ from relp_spark.silver_validation import (
     build_events_quarantine,
     build_events_valid,
     build_payment_authorized,
+    deduplicate_by_event_id,
     extract_event_fields,
 )
 
@@ -32,6 +33,11 @@ SILVER_CHECKPOINT_BASE_PATH = os.getenv(
 TRIGGER_PROCESSING_TIME = os.getenv(
     "TRIGGER_PROCESSING_TIME",
     "10 seconds",
+)
+
+DEDUP_WATERMARK_DELAY = os.getenv(
+    "DEDUP_WATERMARK_DELAY",
+    "10 minutes",
 )
 
 
@@ -67,6 +73,16 @@ def start_silver_streams(spark: SparkSession) -> list[StreamingQuery]:
     events_valid_df = build_events_valid(validated_stream_df)
     events_quarantine_df = build_events_quarantine(validated_stream_df)
     payment_authorized_df = build_payment_authorized(validated_stream_df)
+    events_deduplicated_df = deduplicate_by_event_id(
+       events_valid_df,
+       watermark_delay=DEDUP_WATERMARK_DELAY,
+    )
+
+    payment_authorized_deduplicated_df = deduplicate_by_event_id(
+       payment_authorized_df,
+       watermark_delay=DEDUP_WATERMARK_DELAY,
+    )
+
 
     return [
         start_delta_stream(
@@ -86,6 +102,21 @@ def start_silver_streams(spark: SparkSession) -> list[StreamingQuery]:
             output_path=f"{SILVER_BASE_PATH}/payment_authorized",
             checkpoint_path=f"{SILVER_CHECKPOINT_BASE_PATH}/payment_authorized",
             query_name="silver_payment_authorized",
+        ),
+        start_delta_stream(
+            events_deduplicated_df,
+            output_path=f"{SILVER_BASE_PATH}/events_deduplicated",
+            checkpoint_path=f"{SILVER_CHECKPOINT_BASE_PATH}/events_deduplicated",
+            query_name="silver_events_deduplicated",
+        ),
+        start_delta_stream(
+            payment_authorized_deduplicated_df,
+            output_path=f"{SILVER_BASE_PATH}/payment_authorized_deduplicated",
+            checkpoint_path=(
+                f"{SILVER_CHECKPOINT_BASE_PATH}/"
+                "payment_authorized_deduplicated"
+            ),
+            query_name="silver_payment_authorized_deduplicated",
         ),
     ]
 

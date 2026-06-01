@@ -208,6 +208,7 @@ services:
       SILVER_BASE_PATH: "/data/silver"
       SILVER_CHECKPOINT_BASE_PATH: "/data/checkpoints/silver"
       TRIGGER_PROCESSING_TIME: "10 seconds"
+      DEDUP_WATERMARK_DELAY: "10 minutes"
     volumes:
       - ./data:/data
     command:

@@ -190,3 +190,12 @@ def build_payment_authorized(validated_df: DataFrame) -> DataFrame:
             col("silver_processing_date").alias("processing_date"),
         )
     )
+def deduplicate_by_event_id(
+    df: DataFrame,
+    *,
+    watermark_delay: str,
+) -> DataFrame:
+    return (
+        df.withWatermark("event_time", watermark_delay)
+        .dropDuplicates(["event_id"])
+    )
